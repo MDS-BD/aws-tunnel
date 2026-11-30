@@ -13,6 +13,7 @@ aws-tunnel rds                  # pick database + instance, print a psql/mysql c
 aws-tunnel rds --iam --user app # also print an IAM auth token, refreshed every 10 minutes
 aws-tunnel apigateway --sign    # pick private API stage, proxy on http://localhost:8080, SigV4-signed
 aws-tunnel elasticache --iam --user app  # pick cache, print redis-cli command and IAM token
+aws-tunnel mq                   # pick RabbitMQ broker instance; connect with broker credentials over amqps
 aws-tunnel eks                  # pick private cluster, then: export KUBECONFIG=<printed path>; kubectl get pods
 aws-tunnel shell                # pick instance, interactive shell (replaces ssmw start)
 aws-tunnel tunnel --local 18085 --remote 8085 --host service.example.com
@@ -32,7 +33,7 @@ brew upgrade --cask mds-bd/tools/aws-tunnel
 Global flags (`--region`, `--profile`, `-t`, `-r`, `--local`) apply to every subcommand; run `aws-tunnel <command> --help` for the rest.
 
 Local ports are stable: each command starts from a known base port and takes the first free one after it when busy
-(up to 100 ports later). `opensearch`, `apigateway` and `tunnel` use 8080, `eks` 8443, `rds` 50505, `elasticache` 56379. Override the base with `--proxy-port` / `--local-base`, or pin an exact port with `--local`.
+(up to 100 ports later). `opensearch`, `apigateway` and `tunnel` use 8080, `eks` 8443, `rds` 50505, `elasticache` 56379, and `mq` 5671 (override with `AWS_TUNNEL_MQ_LOCAL_PORT`). Override the base with `--proxy-port` / `--local-base`, or pin an exact port with `--local`.
 
 ## Services
 
@@ -42,6 +43,7 @@ Local ports are stable: each command starts from a known base port and takes the
 | `apigateway` | `apigateway:GET` on `/restapis` and their stages, private APIs only | none, or `--sign` for `AWS_IAM` methods (`execute-api:Invoke`) |
 | `eks` | `eks:ListClusters` + `DescribeCluster`, private-endpoint clusters only | local proxy adds the IAM bearer token; your identity needs an EKS access entry (or `aws-auth` mapping) |
 | `elasticache` | `elasticache:DescribeReplicationGroups` + `DescribeServerlessCaches` | AUTH token / RBAC password, or `--iam` token (`elasticache:Connect`) |
+| `mq` | `mq:ListBrokers` + `mq:DescribeBroker` (RabbitMQ brokers only) | Broker username/password; TLS AMQP pass-through |
 | `tunnel` | instance picker only; `--host` omitted reaches a port on the instance | none, plain TCP |
 | `shell` | instance picker only | `ssm:StartSession` on the instance |
 | `rds` | `rds:DescribeDBClusters` (writer + reader endpoints) + `DescribeDBInstances` (standalone) | database password, or `--iam` token (`rds-db:connect`) |
@@ -62,6 +64,9 @@ RDS TLS: the client connects to `localhost`, so certificate host verification fa
 `--ssl-mode=REQUIRED` (encrypted, not verified), or map the RDS host to `127.0.0.1` in `/etc/hosts` and verify
 against the [RDS CA bundle](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem) with `--local` set
 to the database port.
+
+Amazon MQ RabbitMQ: `mq` forwards TLS AMQP traffic unchanged and prints an `amqps://localhost:<port>` connection hint. Use the username and password configured for the broker; aws-tunnel never reads, prints, or changes broker credentials. TLS stays enabled. Since the broker certificate is issued for its AWS hostname rather than `localhost`, configure your AMQP client's TLS server-name/SNI override to that hostname. Alternatively map the selected broker hostname to `127.0.0.1` in `/etc/hosts` and pin `--local` to the remote AMQP port (usually 5671), then connect using the broker hostname. Console endpoints are not AMQP endpoints.
+
 
 ## How it works
 

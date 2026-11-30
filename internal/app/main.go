@@ -54,6 +54,7 @@ type CLI struct {
 	APIGateway  APIGatewayCmd  `cmd:"" help:"Local proxy to a private API Gateway REST API, optionally SigV4-signed." name:"apigateway"`
 	EKS         EKSCmd         `cmd:"" help:"kubectl access to a private EKS API endpoint, no exec plugin needed." name:"eks"`
 	ElastiCache ElastiCacheCmd `cmd:"" help:"Tunnel to a private ElastiCache Redis/Valkey cache, optionally with IAM auth tokens." name:"elasticache"`
+	MQ          MQCmd          `cmd:"" help:"TLS AMQP tunnel to a private Amazon MQ RabbitMQ broker." name:"mq"`
 	Opensearch  OpensearchCmd  `cmd:"" help:"SigV4-signing proxy to a private OpenSearch domain."`
 	RDS         RDSCmd         `cmd:"" help:"Tunnel to a private RDS/Aurora database, optionally with IAM auth tokens." name:"rds"`
 	Shell       ShellCmd       `cmd:"" help:"Interactive shell on an SSM-managed instance."`

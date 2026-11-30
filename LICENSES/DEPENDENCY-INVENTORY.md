@@ -21,6 +21,7 @@ Exact dependency source licenses are archived under `LICENSES/_third-party/` at 
 | `github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding@v1.13.19` | Apache-2.0 | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/service/internal/accept-encoding/v1.13.19/service/internal/accept-encoding/LICENSE.txt) |
 | `github.com/aws/aws-sdk-go-v2/service/internal/presigned-url@v1.14.4` | Apache-2.0 | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/service/internal/presigned-url/v1.14.4/service/internal/presigned-url/LICENSE.txt) |
 | `github.com/aws/aws-sdk-go-v2/service/kms@v1.61.1` | Apache-2.0 | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/service/kms/v1.61.1/service/kms/LICENSE.txt) |
+| `github.com/aws/aws-sdk-go-v2/service/mq@v1.42.0` | Apache-2.0 | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/service/mq/v1.42.0/service/mq/LICENSE.txt) |
 | `github.com/aws/aws-sdk-go-v2/service/opensearch@v1.82.0` | Apache-2.0 | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/service/opensearch/v1.82.0/service/opensearch/LICENSE.txt) |
 | `github.com/aws/aws-sdk-go-v2/service/rds@v1.129.1` | Apache-2.0 | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/service/rds/v1.129.1/service/rds/LICENSE.txt) |
 | `github.com/aws/aws-sdk-go-v2/service/signin@v1.10.1` | Apache-2.0 | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/service/signin/v1.10.1/service/signin/LICENSE.txt) |
