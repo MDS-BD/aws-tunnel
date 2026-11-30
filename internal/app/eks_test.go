@@ -39,6 +39,7 @@ func TestTokenCache(t *testing.T) {
 func TestWriteKubeconfig(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("LocalAppData", t.TempDir())
 
 	path, err := writeKubeconfig("prod", 8443)
 	if err != nil {

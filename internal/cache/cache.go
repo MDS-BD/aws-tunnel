@@ -12,8 +12,6 @@ import (
 	"path/filepath"
 	"slices"
 	"time"
-
-	"github.com/google/renameio/v2"
 )
 
 // schemaVersion invalidates every cached listing when the file layout changes; usage history survives.
@@ -98,7 +96,7 @@ func (s *Store) Save() error {
 	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
 		return fmt.Errorf("create cache dir: %w", err)
 	}
-	if err := renameio.WriteFile(s.path, raw, 0o600); err != nil {
+	if err := writeCacheFile(s.path, raw); err != nil {
 		return fmt.Errorf("write cache: %w", err)
 	}
 	return nil

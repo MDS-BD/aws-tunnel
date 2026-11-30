@@ -19,6 +19,7 @@ func newStore(t *testing.T) *Store {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("LocalAppData", t.TempDir())
 	s, err := Open("123456789012", "eu-west-1")
 	if err != nil {
 		t.Fatalf("Open failed: %v", err)

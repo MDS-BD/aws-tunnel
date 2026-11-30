@@ -23,3 +23,20 @@ jobs:
           distribution: goreleaser
           version: "~> v2"
           args: build --snapshot --clean
+
+  windows:
+    runs-on: windows-latest
+    env:
+      CGO_ENABLED: 0
+      GOFLAGS: -mod=readonly
+      GOOS: windows
+      GOARCH: amd64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - run: go test ./...
+      - run: go build -o "$env:RUNNER_TEMP/aws-tunnel.exe" ./cmd

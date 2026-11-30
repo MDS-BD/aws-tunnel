@@ -30,6 +30,21 @@ brew install --cask mds-bd/tools/aws-tunnel
 brew upgrade --cask mds-bd/tools/aws-tunnel
 ```
 
+On Windows, download the amd64 release zip and install it from PowerShell (replace the example version with a release
+version, without the leading `v`):
+
+```powershell
+$version = "0.1.0"
+$installDir = Join-Path $env:LOCALAPPDATA "Programs\aws-tunnel"
+$archive = Join-Path $env:TEMP "aws-tunnel_${version}_windows_amd64.zip"
+Invoke-WebRequest "https://github.com/MDS-BD/aws-tunnel/releases/download/v$version/aws-tunnel_${version}_windows_amd64.zip" -OutFile $archive
+New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+Expand-Archive -LiteralPath $archive -DestinationPath $installDir -Force
+& (Join-Path $installDir "aws-tunnel.exe") --help
+```
+
+To add it to your user `PATH` from PowerShell, run `$userPath = [Environment]::GetEnvironmentVariable("Path", "User")` and then `[Environment]::SetEnvironmentVariable("Path", "$userPath;$installDir", "User")`; open a new PowerShell window to use `aws-tunnel` by name.
+
 Global flags (`--region`, `--profile`, `-t`, `-r`, `--local`) apply to every subcommand; run `aws-tunnel <command> --help` for the rest.
 
 Local ports are stable: each command starts from a known base port and takes the first free one after it when busy
@@ -53,7 +68,8 @@ API Gateway: the proxy calls `https://<api-id>.execute-api.<region>.amazonaws.co
 the VPC endpoint.
 
 EKS: the proxy verifies the API server against the cluster CA and injects the token, so the printed kubeconfig
-points at `http://localhost:8443` with no credentials and no `aws eks get-token` exec plugin. `exec`, `attach`,
+points at `http://localhost:8443` with no credentials and no `aws eks get-token` exec plugin. In PowerShell, set
+`$env:KUBECONFIG` to the printed path; in bash, use `export KUBECONFIG=<printed path>`. `exec`, `attach`,
 `port-forward`, `logs -f` and watches work through it. The kubeconfig is deleted on exit.
 
 ElastiCache: cluster-mode-enabled groups answer `MOVED`/`ASK` with node addresses the single tunnel does not forward,
@@ -61,11 +77,12 @@ so only single-slot commands without cluster redirects work (plain `redis-cli`, 
 cluster-mode-disabled groups work fully. TLS is kept but not host-verified (`--tls --insecure --sni <host>`).
 
 RDS TLS: the client connects to `localhost`, so certificate host verification fails. Use `sslmode=require` /
-`--ssl-mode=REQUIRED` (encrypted, not verified), or map the RDS host to `127.0.0.1` in `/etc/hosts` and verify
-against the [RDS CA bundle](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem) with `--local` set
-to the database port.
+`--ssl-mode=REQUIRED` (encrypted, not verified), or map the RDS host to `127.0.0.1` in the hosts file (`/etc/hosts`
+on macOS/Linux; `C:\Windows\System32\drivers\etc\hosts` on Windows, edited as Administrator) and verify against
+the [RDS CA bundle](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem) with `--local` set to the
+database port.
 
-Amazon MQ RabbitMQ: `mq` forwards TLS AMQP traffic unchanged and prints an `amqps://localhost:<port>` connection hint. Use the username and password configured for the broker; aws-tunnel never reads, prints, or changes broker credentials. TLS stays enabled. Since the broker certificate is issued for its AWS hostname rather than `localhost`, configure your AMQP client's TLS server-name/SNI override to that hostname. Alternatively map the selected broker hostname to `127.0.0.1` in `/etc/hosts` and pin `--local` to the remote AMQP port (usually 5671), then connect using the broker hostname. Console endpoints are not AMQP endpoints.
+Amazon MQ RabbitMQ: `mq` forwards TLS AMQP traffic unchanged and prints an `amqps://localhost:<port>` connection hint. Use the username and password configured for the broker; aws-tunnel never reads, prints, or changes broker credentials. TLS stays enabled. Since the broker certificate is issued for its AWS hostname rather than `localhost`, configure your AMQP client's TLS server-name/SNI override to that hostname. Alternatively map the selected broker hostname to `127.0.0.1` in the hosts file (`/etc/hosts` on macOS/Linux; `C:\Windows\System32\drivers\etc\hosts` on Windows, edited as Administrator) and pin `--local` to the remote AMQP port (usually 5671), then connect using the broker hostname. Console endpoints are not AMQP endpoints.
 
 
 ## How it works
@@ -91,8 +108,9 @@ go test ./... -cover
 
 ## Release
 
-Push a `v*` tag: the `release` workflow runs GoReleaser, which builds darwin/linux × amd64/arm64, publishes the GitHub
-release and pushes the cask to [MDS-BD/homebrew-tools](https://github.com/MDS-BD/homebrew-tools).
+Push a `v*` tag: the `release` workflow runs GoReleaser, which builds darwin/linux × amd64/arm64 and Windows/amd64
+(Windows release archives are `.zip`; Windows/arm64 is not built), publishes the GitHub release and pushes the cask
+to [MDS-BD/homebrew-tools](https://github.com/MDS-BD/homebrew-tools).
 
 Release builds use the Go version selected from `go.mod`; the audited Go 1.27.3 compiler/runtime license and vendored package notices in `LICENSES/_go/1.27.3/` describe the toolchain snapshot used for that audit, not a compiler version enforced for future releases. Dependency resolution is read-only and pinned by `go.mod`/`go.sum`. Every release archive contains this project's MIT license, `THIRD-PARTY-NOTICES`, and the complete audited `LICENSES/_third-party/` and Go license bundle in `LICENSES/_go/`, including the unmodified HashiCorp `go-version` v1.9.0 source and MPL-2.0 license. See those files for dependency inventory, attribution and source availability. When changing dependencies, Go toolchain or release targets, rerun and review the cross-target license inventory and update bundled texts before releasing. See [PUBLISHING.md](https://github.com/MDS-BD/homebrew-tools/blob/main/PUBLISHING.md#rerunning-the-license-audit) for the license-audit procedure.
 

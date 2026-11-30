@@ -2,6 +2,8 @@
 
 Exact dependency source licenses are archived under `LICENSES/_third-party/` at each module's exact selected version. This table records the distinct module/version union used to drive that package; a module may carry additional nested license files. Each row preserves the audit's source-license attribution and upstream retrieval address for provenance. Exact module versions are also pinned in `go.mod`/`go.sum`.
 
+Static Windows dependency-closure evidence: `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly go list -deps -json ./cmd` reports 93 third-party module/version pairs after excluding the main module and standard library (Go 1.27.4). Every Windows pair is already represented in this table. Compared with Linux/amd64, the Windows closure omits `github.com/google/renameio/v2@v2.0.2` and `github.com/prometheus/procfs@v0.22.0`; no new module/license row is needed. This is package/module metadata evidence only, not a fresh license scanner run, source-license review, or Go runtime/vendor audit. The bundled Go 1.27.3 license snapshot remains historical audit evidence, not Windows-specific evidence. Before release, follow the linked procedure for all targets, including Windows/amd64, and review applicable source, notices, and the actual release Go toolchain.
+
 | Module and version | Identified license(s) | Source reference(s) |
 |---|---|---|
 | `github.com/alecthomas/kong@v1.16.1` | MIT | [MIT](https://github.com/alecthomas/kong/blob/v1.16.1/COPYING) |

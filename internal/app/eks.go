@@ -8,7 +8,9 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -69,7 +71,11 @@ func (c *EKSCmd) Run(ctx context.Context, s *Session) error {
 	defer os.Remove(kubeconfig)
 
 	log := zerolog.Ctx(ctx)
-	log.Info().Msg("kubeconfig: export KUBECONFIG=" + kubeconfig + "  (removed on exit)")
+	command := "export KUBECONFIG='" + strings.ReplaceAll(kubeconfig, "'", "'\"'\"'") + "'"
+	if runtime.GOOS == "windows" {
+		command = "$env:KUBECONFIG = '" + strings.ReplaceAll(kubeconfig, "'", "''") + "'"
+	}
+	log.Info().Msg("kubeconfig: " + command + "  (removed on exit)")
 	if cluster.PublicAccess {
 		log.Warn().Msg("this cluster also has a public endpoint: the tunnel is not needed from allowed networks")
 	}
