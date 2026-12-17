@@ -9,6 +9,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/mq"
+	"github.com/aws/aws-sdk-go-v2/service/mq/types"
 )
 
 const rabbitMQDefaultPort = 5671
@@ -34,7 +35,7 @@ func ListMQEndpoints(ctx context.Context, cfg aws.Config) ([]MQEndpoint, error) 
 			return nil, fmt.Errorf("mq list-brokers: %w", err)
 		}
 		for _, summary := range page.BrokerSummaries {
-			if string(summary.EngineType) != "RABBITMQ" || aws.ToString(summary.BrokerId) == "" {
+			if !isRabbitMQ(summary.EngineType) || aws.ToString(summary.BrokerId) == "" {
 				continue
 			}
 			brokerID := aws.ToString(summary.BrokerId)
@@ -42,7 +43,7 @@ func ListMQEndpoints(ctx context.Context, cfg aws.Config) ([]MQEndpoint, error) 
 			if err != nil {
 				return nil, fmt.Errorf("mq describe-broker %q: %w", brokerID, err)
 			}
-			if string(broker.EngineType) != "RABBITMQ" {
+			if !isRabbitMQ(broker.EngineType) {
 				continue
 			}
 
@@ -68,6 +69,12 @@ func ListMQEndpoints(ctx context.Context, cfg aws.Config) ([]MQEndpoint, error) 
 		}
 	}
 	return endpoints, nil
+}
+
+// isRabbitMQ matches the engine type case-insensitively: the API returns
+// "RabbitMQ" while the SDK enum constant is "RABBITMQ".
+func isRabbitMQ(t types.EngineType) bool {
+	return strings.EqualFold(string(t), string(types.EngineTypeRabbitmq))
 }
 
 func parseAMQPSEndpoint(raw string) (host string, port int, ok bool) {
