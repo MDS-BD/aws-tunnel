@@ -185,7 +185,11 @@ func (s *Session) OpenTunnel(ctx context.Context, target, host string, remotePor
 		}
 		localPort = port
 	}
+	return s.openTunnelAt(ctx, target, host, remotePort, localPort)
+}
 
+// openTunnelAt forwards exactly localPort to host:remotePort through target, ignoring --local.
+func (s *Session) openTunnelAt(ctx context.Context, target, host string, remotePort, localPort int) (string, <-chan error, error) {
 	zerolog.Ctx(ctx).Info().Str("host", host).Int("remotePort", remotePort).Str("target", target).
 		Int("localPort", localPort).Msg("opening SSM tunnel")
 	done, err := tunnel.Start(ctx, s.Cfg, tunnel.Options{
