@@ -13,7 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 )
 
-func TestParseAMQPSEndpoint(t *testing.T) {
+func TestParseEndpointURL(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    string
@@ -39,12 +39,23 @@ func TestParseAMQPSEndpoint(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			host, port, ok := parseAMQPSEndpoint(tt.input)
+			host, port, ok := parseEndpointURL(tt.input, "amqps", rabbitMQDefaultPort)
 			if host != tt.host || port != tt.port || ok != tt.wantOkay {
-				t.Errorf("parseAMQPSEndpoint(%q) = (%q, %d, %v), want (%q, %d, %v)", tt.input, host, port, ok, tt.host, tt.port, tt.wantOkay)
+				t.Errorf("parseEndpointURL(%q) = (%q, %d, %v), want (%q, %d, %v)", tt.input, host, port, ok, tt.host, tt.port, tt.wantOkay)
 			}
 		})
 	}
+	t.Run("console default port", func(t *testing.T) {
+		host, port, ok := parseEndpointURL("https://b-1.mq.eu-west-1.on.aws", "https", consoleDefaultPort)
+		if host != "b-1.mq.eu-west-1.on.aws" || port != 443 || !ok {
+			t.Errorf("parseEndpointURL(console) = (%q, %d, %v)", host, port, ok)
+		}
+	})
+	t.Run("console rejects AMQPS", func(t *testing.T) {
+		if _, _, ok := parseEndpointURL("amqps://b-1.mq.eu-west-1.on.aws", "https", consoleDefaultPort); ok {
+			t.Error("parseEndpointURL accepted amqps:// as a console URL")
+		}
+	})
 }
 
 func TestListMQEndpoints(t *testing.T) {
@@ -65,10 +76,10 @@ func TestListMQEndpoints(t *testing.T) {
 			}
 		case "/v1/brokers/rabbit-1":
 			describeRequests++
-			fmt.Fprint(w, `{"brokerId":"rabbit-1","brokerName":"events","engineType":"RABBITMQ","brokerInstances":[{"endpoints":["amqps://one.rabbit.example","amqp://plain.rabbit.example","https://one.rabbit.example:15671"]},{"endpoints":["amqps://two.rabbit.example:5679"]}]}`)
+			fmt.Fprint(w, `{"brokerId":"rabbit-1","brokerName":"events","engineType":"RABBITMQ","brokerInstances":[{"consoleURL":"https://one.rabbit.example","endpoints":["amqps://one.rabbit.example","amqp://plain.rabbit.example","https://one.rabbit.example:15671"]},{"endpoints":["amqps://two.rabbit.example:5679"]}]}`)
 		case "/v1/brokers/rabbit-2":
 			describeRequests++
-			fmt.Fprint(w, `{"brokerId":"rabbit-2","brokerName":"events-ha","engineType":"RABBITMQ","brokerInstances":[{"endpoints":["amqps://three.rabbit.example:6671"]}]}`)
+			fmt.Fprint(w, `{"brokerId":"rabbit-2","brokerName":"events-ha","engineType":"RABBITMQ","brokerInstances":[{"consoleURL":"https://three.rabbit.example:8443/","endpoints":["amqps://three.rabbit.example:6671"]}]}`)
 		default:
 			http.NotFound(w, r)
 		}
@@ -81,6 +92,19 @@ func TestListMQEndpoints(t *testing.T) {
 		BaseEndpoint: aws.String(server.URL),
 		HTTPClient:   server.Client(),
 	}
+	consoles, err := ListMQConsoles(context.Background(), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantConsoles := []MQConsole{
+		{BrokerID: "rabbit-1", BrokerName: "events", Host: "one.rabbit.example", Instance: 1, Port: 443},
+		{BrokerID: "rabbit-2", BrokerName: "events-ha", Host: "three.rabbit.example", Instance: 1, Port: 8443},
+	}
+	if !reflect.DeepEqual(consoles, wantConsoles) {
+		t.Errorf("ListMQConsoles() = %+v, want %+v", consoles, wantConsoles)
+	}
+	listRequests, describeRequests = 0, 0
+
 	got, err := ListMQEndpoints(context.Background(), cfg)
 	if err != nil {
 		t.Fatal(err)

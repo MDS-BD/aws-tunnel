@@ -12,7 +12,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/mq/types"
 )
 
-const rabbitMQDefaultPort = 5671
+const (
+	rabbitMQDefaultPort = 5671
+	consoleDefaultPort  = 443
+)
 
 // MQEndpoint is a TLS AMQP endpoint on one RabbitMQ broker instance.
 type MQEndpoint struct {
@@ -23,16 +26,48 @@ type MQEndpoint struct {
 	Port       int    `json:"port"`
 }
 
+// MQConsole is the HTTPS management console of one RabbitMQ broker instance.
+type MQConsole struct {
+	BrokerID   string `json:"brokerId"`
+	BrokerName string `json:"brokerName"`
+	Host       string `json:"host"`
+	Instance   int    `json:"instance"`
+	Port       int    `json:"port"`
+}
+
 // ListMQEndpoints returns usable TLS AMQP endpoints for RabbitMQ brokers only.
 func ListMQEndpoints(ctx context.Context, cfg aws.Config) ([]MQEndpoint, error) {
+	var endpoints []MQEndpoint
+	err := eachRabbitMQInstance(ctx, cfg, func(id, name string, i int, instance types.BrokerInstance) {
+		for _, raw := range instance.Endpoints {
+			if host, port, ok := parseEndpointURL(raw, "amqps", rabbitMQDefaultPort); ok {
+				endpoints = append(endpoints, MQEndpoint{BrokerID: id, BrokerName: name, Host: host, Instance: i, Port: port})
+			}
+		}
+	})
+	return endpoints, err
+}
+
+// ListMQConsoles returns the HTTPS management consoles of RabbitMQ brokers only.
+func ListMQConsoles(ctx context.Context, cfg aws.Config) ([]MQConsole, error) {
+	var consoles []MQConsole
+	err := eachRabbitMQInstance(ctx, cfg, func(id, name string, i int, instance types.BrokerInstance) {
+		if host, port, ok := parseEndpointURL(aws.ToString(instance.ConsoleURL), "https", consoleDefaultPort); ok {
+			consoles = append(consoles, MQConsole{BrokerID: id, BrokerName: name, Host: host, Instance: i, Port: port})
+		}
+	})
+	return consoles, err
+}
+
+// eachRabbitMQInstance calls fn for every instance of every RabbitMQ broker, numbering instances from 1.
+func eachRabbitMQInstance(ctx context.Context, cfg aws.Config, fn func(id, name string, i int, instance types.BrokerInstance)) error {
 	client := mq.NewFromConfig(cfg)
 	brokers := mq.NewListBrokersPaginator(client, &mq.ListBrokersInput{})
-	var endpoints []MQEndpoint
 
 	for brokers.HasMorePages() {
 		page, err := brokers.NextPage(ctx)
 		if err != nil {
-			return nil, fmt.Errorf("mq list-brokers: %w", err)
+			return fmt.Errorf("mq list-brokers: %w", err)
 		}
 		for _, summary := range page.BrokerSummaries {
 			if !isRabbitMQ(summary.EngineType) || aws.ToString(summary.BrokerId) == "" {
@@ -41,7 +76,7 @@ func ListMQEndpoints(ctx context.Context, cfg aws.Config) ([]MQEndpoint, error) 
 			brokerID := aws.ToString(summary.BrokerId)
 			broker, err := client.DescribeBroker(ctx, &mq.DescribeBrokerInput{BrokerId: aws.String(brokerID)})
 			if err != nil {
-				return nil, fmt.Errorf("mq describe-broker %q: %w", brokerID, err)
+				return fmt.Errorf("mq describe-broker %q: %w", brokerID, err)
 			}
 			if !isRabbitMQ(broker.EngineType) {
 				continue
@@ -56,19 +91,11 @@ func ListMQEndpoints(ctx context.Context, cfg aws.Config) ([]MQEndpoint, error) 
 				id = brokerID
 			}
 			for i, instance := range broker.BrokerInstances {
-				for _, raw := range instance.Endpoints {
-					host, port, ok := parseAMQPSEndpoint(raw)
-					if !ok {
-						continue
-					}
-					endpoints = append(endpoints, MQEndpoint{
-						BrokerID: id, BrokerName: name, Host: host, Instance: i + 1, Port: port,
-					})
-				}
+				fn(id, name, i+1, instance)
 			}
 		}
 	}
-	return endpoints, nil
+	return nil
 }
 
 // isRabbitMQ matches the engine type case-insensitively: the API returns
@@ -77,9 +104,10 @@ func isRabbitMQ(t types.EngineType) bool {
 	return strings.EqualFold(string(t), string(types.EngineTypeRabbitmq))
 }
 
-func parseAMQPSEndpoint(raw string) (host string, port int, ok bool) {
+// parseEndpointURL accepts only scheme://host[:port][/] and fills in defaultPort when the port is absent.
+func parseEndpointURL(raw, scheme string, defaultPort int) (host string, port int, ok bool) {
 	u, err := url.Parse(raw)
-	if err != nil || !strings.EqualFold(u.Scheme, "amqps") || u.Opaque != "" || u.User != nil ||
+	if err != nil || !strings.EqualFold(u.Scheme, scheme) || u.Opaque != "" || u.User != nil ||
 		u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
 		return "", 0, false
 	}
@@ -87,7 +115,7 @@ func parseAMQPSEndpoint(raw string) (host string, port int, ok bool) {
 	if host == "" || strings.TrimSpace(host) != host || strings.ContainsAny(host, " \t\r\n") {
 		return "", 0, false
 	}
-	port = rabbitMQDefaultPort
+	port = defaultPort
 	if p := u.Port(); p != "" {
 		port, err = strconv.Atoi(p)
 		if err != nil || port < 1 || port > 65535 {

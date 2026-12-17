@@ -14,6 +14,7 @@ aws-tunnel rds --iam --user app # also print an IAM auth token, refreshed every 
 aws-tunnel apigateway --sign    # pick private API stage, proxy on http://localhost:8080, SigV4-signed
 aws-tunnel elasticache --iam --user app  # pick cache, print redis-cli command and IAM token
 aws-tunnel mq                   # pick RabbitMQ broker instance; connect with broker credentials over plain amqp on localhost
+aws-tunnel mq-console           # pick RabbitMQ broker instance, proxy its web console on http://localhost:8080 and open it
 aws-tunnel eks                  # pick private cluster, then: export KUBECONFIG=<printed path>; kubectl get pods
 aws-tunnel shell                # pick instance, interactive shell (replaces ssmw start)
 aws-tunnel tunnel --local 18085 --remote 8085 --host service.example.com
@@ -48,7 +49,7 @@ To add it to your user `PATH` from PowerShell, run `$userPath = [Environment]::G
 Global flags (`--region`, `--profile`, `-t`, `-r`, `--local`) apply to every subcommand; run `aws-tunnel <command> --help` for the rest.
 
 Local ports are stable: each command starts from a known base port and takes the first free one after it when busy
-(up to 100 ports later). `opensearch`, `apigateway` and `tunnel` use 8080, `eks` 8443, `rds` 50505, `elasticache` 56379, and `mq` 5672 (5671 with `--tls-passthrough`; override with `AWS_TUNNEL_MQ_LOCAL_PORT`). Override the base with `--proxy-port` / `--local-base`, or pin an exact port with `--local`.
+(up to 100 ports later). `opensearch`, `apigateway`, `mq-console` and `tunnel` use 8080, `eks` 8443, `rds` 50505, `elasticache` 56379, and `mq` 5672 (5671 with `--tls-passthrough`; override with `AWS_TUNNEL_MQ_LOCAL_PORT`). Override the base with `--proxy-port` / `--local-base`, or pin an exact port with `--local`.
 
 ## Services
 
@@ -59,6 +60,7 @@ Local ports are stable: each command starts from a known base port and takes the
 | `eks` | `eks:ListClusters` + `DescribeCluster`, private-endpoint clusters only | local proxy adds the IAM bearer token; your identity needs an EKS access entry (or `aws-auth` mapping) |
 | `elasticache` | `elasticache:DescribeReplicationGroups` + `DescribeServerlessCaches` | AUTH token / RBAC password, or `--iam` token (`elasticache:Connect`) |
 | `mq` | `mq:ListBrokers` + `mq:DescribeBroker` (RabbitMQ brokers only) | Broker username/password; local plain AMQP, TLS to the broker terminated by aws-tunnel (or `--tls-passthrough`) |
+| `mq-console` | `mq:ListBrokers` + `mq:DescribeBroker` (RabbitMQ brokers only) | Broker username/password in the console login page |
 | `tunnel` | instance picker only; `--host` omitted reaches a port on the instance | none, plain TCP |
 | `shell` | instance picker only | `ssm:StartSession` on the instance |
 | `rds` | `rds:DescribeDBClusters` (writer + reader endpoints) + `DescribeDBInstances` (standalone) | database password, or `--iam` token (`rds-db:connect`) |
@@ -83,6 +85,8 @@ the [RDS CA bundle](https://truststore.pki.rds.amazonaws.com/global/global-bundl
 database port.
 
 Amazon MQ RabbitMQ: by default `mq` serves plain AMQP on loopback only and prints an `amqp://localhost:<port>` connection hint; aws-tunnel opens a TLS session to the broker for each connection, verifying the certificate against the broker's AWS hostname, so no SNI override or hosts-file entry is needed. Credentials cross loopback unencrypted between your client and aws-tunnel. Use the username and password configured for the broker; aws-tunnel never reads, prints, or changes broker credentials. With `--tls-passthrough`, `mq` instead forwards TLS AMQP traffic unchanged and prints an `amqps://localhost:<port>` hint. In that mode, since the broker certificate is issued for its AWS hostname rather than `localhost`, configure your AMQP client's TLS server-name/SNI override to that hostname. Alternatively map the selected broker hostname to `127.0.0.1` in the hosts file (`/etc/hosts` on macOS/Linux; `C:\Windows\System32\drivers\etc\hosts` on Windows, edited as Administrator) and pin `--local` to the remote AMQP port (usually 5671), then connect using the broker hostname. Console endpoints are not AMQP endpoints.
+
+`mq-console` serves the broker's RabbitMQ management console on `http://localhost:<port>` (base 8080) and opens it in the browser (`--no-open` to skip). Requests keep the broker hostname for Host, SNI and certificate verification, so no hosts-file entry is needed; log in with the broker's username and password.
 
 
 ## How it works
