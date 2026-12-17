@@ -16,7 +16,11 @@ import (
 	"github.com/MDS-BD/aws-tunnel/internal/picker"
 )
 
-const mqKeyPrefix = "mq:"
+const (
+	mqKeyPrefix           = "mq:"
+	mqPlainBasePort       = 5672
+	mqPassthroughBasePort = 5671
+)
 
 type MQCmd struct {
 	LocalPort      int  `default:"0" env:"AWS_TUNNEL_MQ_LOCAL_PORT" help:"Base local port; the next free one is used when busy (0 = 5672, or 5671 with --tls-passthrough). --local overrides it." name:"local-base"`
