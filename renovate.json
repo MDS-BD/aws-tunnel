@@ -1,4 +1,63 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": ["local>MDS-BD/renovate-config"]
+    "description": "Self-contained: public repos cannot read the internal MDS-BD/renovate-config preset. Mirrors its Go rules.",
+    "extends": [
+        "config:recommended",
+        ":configMigration",
+        "abandonments:recommended",
+        ":maintainLockFilesWeekly",
+        ":automergeTypes"
+    ],
+    "timezone": "Europe/Rome",
+    "labels": ["dependencies", "renovatebot"],
+    "automergeType": "pr",
+    "minimumReleaseAge": "2 days",
+    "schedule": ["after 10pm every weekday", "before 5am every weekday", "every weekend"],
+    "rebaseWhen": "behind-base-branch",
+    "rollbackPrs": true,
+    "postUpdateOptions": ["gomodTidy"],
+    "packageRules": [
+        {
+            "description": "Automerge patch/digest updates when tests pass",
+            "matchManagers": ["gomod"],
+            "matchDepTypes": ["require"],
+            "matchUpdateTypes": ["patch", "digest"],
+            "groupName": "dependencies (patch)",
+            "automerge": true
+        },
+        {
+            "description": "Automerge AWS SDK minor/patch",
+            "matchManagers": ["gomod"],
+            "matchPackageNames": ["github.com/aws/aws-sdk-go-v2{/,}**", "github.com/aws/smithy-go"],
+            "matchDepTypes": ["require"],
+            "matchUpdateTypes": ["minor", "patch"],
+            "groupName": "aws-sdk-go-v2",
+            "automerge": true,
+            "ignoreTests": true
+        },
+        {
+            "description": "golang.org/x modules release together, one PR for all",
+            "matchManagers": ["gomod"],
+            "matchPackageNames": ["golang.org/x/**"],
+            "groupName": "golang.org/x"
+        },
+        {
+            "description": "Bump the go directive with new Go releases",
+            "matchManagers": ["gomod"],
+            "matchDepNames": ["go"],
+            "matchDepTypes": ["golang"],
+            "rangeStrategy": "bump"
+        },
+        {
+            "description": "go directive, toolchain and golang images move together",
+            "matchPackageNames": ["go", "golang", "docker.io/library/golang", "golang/go"],
+            "groupName": "go toolchain"
+        },
+        {
+            "description": "replace directives pin versions on purpose, never bump them",
+            "matchManagers": ["gomod"],
+            "matchDepTypes": ["replace"],
+            "enabled": false
+        }
+    ]
 }
