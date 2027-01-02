@@ -24,8 +24,8 @@ require (
 	github.com/opensearch-project/opensearch-go/v4 v4.8.3
 	github.com/rs/zerolog v1.35.1
 	go.uber.org/zap v1.28.0
-	golang.org/x/sys v0.50.0
-	golang.org/x/term v0.48.0
+	golang.org/x/sys v0.51.0
+	golang.org/x/term v0.49.0
 	k8s.io/client-go v0.37.1
 	sigs.k8s.io/aws-iam-authenticator v0.7.25
 )
