@@ -5,19 +5,19 @@ go 1.27.4
 require (
 	github.com/alecthomas/kong v1.16.1
 	github.com/alexbacchin/ssm-session-client v1.3.1
-	github.com/aws/aws-sdk-go-v2 v1.48.2
-	github.com/aws/aws-sdk-go-v2/config v1.33.23
-	github.com/aws/aws-sdk-go-v2/credentials v1.21.5
-	github.com/aws/aws-sdk-go-v2/feature/rds/auth v1.7.4
-	github.com/aws/aws-sdk-go-v2/service/apigateway v1.50.0
-	github.com/aws/aws-sdk-go-v2/service/ec2 v1.346.0
-	github.com/aws/aws-sdk-go-v2/service/eks v1.101.0
-	github.com/aws/aws-sdk-go-v2/service/elasticache v1.62.0
-	github.com/aws/aws-sdk-go-v2/service/mq v1.42.0
-	github.com/aws/aws-sdk-go-v2/service/opensearch v1.82.0
-	github.com/aws/aws-sdk-go-v2/service/rds v1.129.1
-	github.com/aws/aws-sdk-go-v2/service/ssm v1.82.1
-	github.com/aws/aws-sdk-go-v2/service/sts v1.53.2
+	github.com/aws/aws-sdk-go-v2 v1.51.5
+	github.com/aws/aws-sdk-go-v2/config v1.34.6
+	github.com/aws/aws-sdk-go-v2/credentials v1.22.6
+	github.com/aws/aws-sdk-go-v2/feature/rds/auth v1.7.24
+	github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.6
+	github.com/aws/aws-sdk-go-v2/service/ec2 v1.358.3
+	github.com/aws/aws-sdk-go-v2/service/eks v1.108.6
+	github.com/aws/aws-sdk-go-v2/service/elasticache v1.68.6
+	github.com/aws/aws-sdk-go-v2/service/mq v1.47.6
+	github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.6
+	github.com/aws/aws-sdk-go-v2/service/rds v1.139.5
+	github.com/aws/aws-sdk-go-v2/service/ssm v1.86.6
+	github.com/aws/aws-sdk-go-v2/service/sts v1.57.6
 	github.com/google/renameio/v2 v2.0.2
 	github.com/hashicorp/go-version v1.9.0
 	github.com/ktr0731/go-fuzzyfinder v0.9.0
@@ -31,18 +31,18 @@ require (
 )
 
 require (
-	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.11 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.14 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.14 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.14 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.14 // indirect
+	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.20 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.23 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.23 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.23 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/kms v1.62.6 // indirect
-	github.com/aws/aws-sdk-go-v2/service/signin v1.14.2 // indirect
-	github.com/aws/aws-sdk-go-v2/service/sso v1.39.7 // indirect
-	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.7 // indirect
+	github.com/aws/aws-sdk-go-v2/service/signin v1.16.6 // indirect
+	github.com/aws/aws-sdk-go-v2/service/sso v1.41.6 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.6 // indirect
 	github.com/aws/session-manager-plugin v0.0.0-20260615221425-930a08e65d3a // indirect
-	github.com/aws/smithy-go v1.28.11 // indirect
+	github.com/aws/smithy-go v1.33.1 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cihub/seelog v0.0.0-20170130134532-f561c5e57575 // indirect
