@@ -1,6 +1,6 @@
 module github.com/MDS-BD/aws-tunnel
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/alecthomas/kong v1.16.1
