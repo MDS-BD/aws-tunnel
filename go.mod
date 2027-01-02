@@ -3,7 +3,7 @@ module github.com/MDS-BD/aws-tunnel
 go 1.27.4
 
 require (
-	github.com/alecthomas/kong v1.16.1
+	github.com/alecthomas/kong v1.17.0
 	github.com/alexbacchin/ssm-session-client v1.3.1
 	github.com/aws/aws-sdk-go-v2 v1.51.5
 	github.com/aws/aws-sdk-go-v2/config v1.34.6
